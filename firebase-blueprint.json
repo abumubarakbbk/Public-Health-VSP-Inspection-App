@@ -1,0 +1,122 @@
+{
+  "entities": {
+    "Finding": {
+      "title": "Finding",
+      "description": "A USPH vessel sanitation inspection finding logged by an inspector.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the inspector who owns this finding."
+        },
+        "refNumber": {
+          "type": "integer",
+          "description": "USPH reference item number from 0 to 44."
+        },
+        "refDescription": {
+          "type": "string",
+          "description": "Official USPH reference description corresponding to refNumber."
+        },
+        "pointValue": {
+          "type": "integer",
+          "description": "USPH point value weight for this reference item (0 to 5)."
+        },
+        "pointDeducted": {
+          "type": "boolean",
+          "description": "Whether the point value is deducted from the total inspection score."
+        },
+        "location": {
+          "type": "string",
+          "description": "Deck or vessel area where the deficiency was observed."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Detailed inspector notes describing the deficiency."
+        },
+        "photoBase64": {
+          "type": "string",
+          "description": "Optional compressed JPEG photo evidence encoded as base64."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the finding was created (clients submit FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the finding was last updated (clients submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "refNumber",
+        "refDescription",
+        "pointValue",
+        "pointDeducted",
+        "location",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InspectionFindings": {
+      "title": "InspectionFindings",
+      "description": "General inspection finding record prepared via DataEntryScreen for Firestore storage.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the inspector."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short summary title of the inspection finding."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the finding observed."
+        },
+        "category": {
+          "type": "string",
+          "description": "Sanitation category of the finding."
+        },
+        "pointDeduction": {
+          "type": "integer",
+          "description": "Number of points deducted for this finding."
+        },
+        "photoBase64": {
+          "type": "string",
+          "description": "Optional compressed JPEG photo evidence encoded as base64."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the finding was uploaded (clients submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "description",
+        "category",
+        "pointDeduction",
+        "timestamp"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/findings/{findingId}": {
+      "schema": {
+        "$ref": "#/entities/Finding"
+      },
+      "description": "User-scoped USPH vessel sanitation findings owned by the authenticated inspector."
+    },
+    "/users/{userId}/inspectionFindings/{findingId}": {
+      "schema": {
+        "$ref": "#/entities/InspectionFindings"
+      },
+      "description": "User-scoped inspection findings created from DataEntryScreen."
+    }
+  }
+}

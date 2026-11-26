@@ -1,0 +1,6 @@
+{
+  "name": "Garba Punchlist",
+  "description": "USPH Vessel Sanitation Inspection Log and Punchlist for logging findings, photo evidence, point deductions, and PDF reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

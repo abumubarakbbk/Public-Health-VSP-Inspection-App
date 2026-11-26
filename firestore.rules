@@ -1,0 +1,141 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string &&
+             id.size() >= 1 &&
+             id.size() <= 128 &&
+             id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidFinding(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.refNumber is int &&
+             data.refNumber >= 0 &&
+             data.refNumber <= 44 &&
+             data.refDescription is string &&
+             data.refDescription.size() >= 1 &&
+             data.refDescription.size() <= 300 &&
+             data.pointValue is int &&
+             data.pointValue >= 0 &&
+             data.pointValue <= 5 &&
+             data.pointDeducted is bool &&
+             data.location is string &&
+             data.location.size() <= 200 &&
+             data.notes is string &&
+             data.notes.size() <= 2000 &&
+             (!('photoBase64' in data) ||
+              (data.photoBase64 is string && data.photoBase64.size() <= 350000));
+    }
+
+    function isValidInspectionFinding(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 200 &&
+             data.description is string &&
+             data.description.size() <= 2000 &&
+             data.category is string &&
+             data.category.size() <= 200 &&
+             data.pointDeduction is int &&
+             data.pointDeduction >= 0 &&
+             data.pointDeduction <= 100 &&
+             (!('photoBase64' in data) ||
+              (data.photoBase64 is string && data.photoBase64.size() <= 350000));
+    }
+
+    match /users/{userId}/findings/{findingId} {
+      allow get: if isOwner(userId) && isValidId(findingId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(findingId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'refNumber', 'refDescription', 'pointValue',
+                         'pointDeducted', 'location', 'notes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'refNumber', 'refDescription', 'pointValue',
+                         'pointDeducted', 'location', 'notes', 'photoBase64',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidFinding(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(findingId) &&
+                       isValidFinding(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'refNumber', 'refDescription', 'pointValue',
+                         'pointDeducted', 'location', 'notes', 'photoBase64', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(findingId);
+    }
+
+    match /users/{userId}/inspectionFindings/{findingId} {
+      allow get: if isOwner(userId) && isValidId(findingId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(findingId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'description', 'category',
+                         'pointDeduction', 'timestamp'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'description', 'category',
+                         'pointDeduction', 'photoBase64', 'timestamp'
+                       ]) &&
+                       incoming().timestamp is timestamp &&
+                       incoming().timestamp <= request.time &&
+                       isValidInspectionFinding(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(findingId) &&
+                       isValidInspectionFinding(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().timestamp == existing().timestamp &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'description', 'category', 'pointDeduction', 'photoBase64'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(findingId);
+    }
+  }
+}

@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>DR.GARBA_PUNCHLIST</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-950:#081726;
+    --navy-900:#0c2038;
+    --navy-800:#122c4a;
+    --navy-700:#1a3a60;
+    --steel-500:#5b7a99;
+    --steel-300:#9db4c9;
+    --amber-500:#f2a93b;
+    --amber-400:#f7bd5f;
+    --red-500:#e0563f;
+    --green-500:#4fae7a;
+    --paper:#eef2f6;
+    --white:#ffffff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--navy-950);color:var(--paper);font-family:'Inter',system-ui,sans-serif;}
+  body{padding-bottom:48px;}
+  ::selection{background:var(--amber-500);color:var(--navy-950);}
+
+  /* Header */
+  header{
+    position:sticky;top:0;z-index:20;
+    background:linear-gradient(180deg,var(--navy-900) 0%, var(--navy-950) 100%);
+    border-bottom:2px solid var(--navy-700);
+    padding:14px 16px 12px;
+  }
+  .brand-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .brand{display:flex;flex-direction:column;line-height:1;}
+  .brand .eyebrow{
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;
+    color:var(--amber-400);text-transform:uppercase;margin-bottom:5px;
+  }
+  .brand h1{
+    margin:0;font-size:19px;font-weight:800;letter-spacing:.01em;
+    font-family:'JetBrains Mono',monospace;color:var(--white);
+  }
+  .brand h1 span{color:var(--amber-500);}
+  .score-chip{
+    font-family:'JetBrains Mono',monospace;
+    background:var(--navy-800);border:1px solid var(--navy-700);
+    border-radius:10px;padding:6px 12px;text-align:right;min-width:96px;
+  }
+  .score-chip .num{font-size:20px;font-weight:700;color:var(--amber-500);display:block;line-height:1;}
+  .score-chip .lbl{font-size:8.5px;color:var(--steel-300);letter-spacing:.08em;text-transform:uppercase;}
+
+  main{max-width:520px;margin:0 auto;padding:16px;}
+
+  /* Section labels */
+  .section-label{
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--steel-500);margin:22px 0 10px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .section-label::after{content:"";flex:1;height:1px;background:var(--navy-700);}
+  .section-label:first-child{margin-top:0;}
+
+  /* Form card */
+  .card{
+    background:var(--navy-900);border:1px solid var(--navy-700);
+    border-radius:14px;padding:16px;
+  }
+  label{
+    display:block;font-size:11.5px;font-weight:600;color:var(--steel-300);
+    margin:0 0 6px;letter-spacing:.03em;text-transform:uppercase;
+  }
+  .field{margin-bottom:14px;}
+  select,input[type=text],textarea{
+    width:100%;background:var(--navy-800);border:1px solid var(--navy-700);
+    color:var(--white);border-radius:9px;padding:11px 12px;font-size:15px;
+    font-family:'Inter',sans-serif;appearance:none;
+  }
+  select:focus,input:focus,textarea:focus{outline:2px solid var(--amber-500);outline-offset:1px;border-color:var(--amber-500);}
+  textarea{resize:vertical;min-height:62px;}
+  select{
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9'><path d='M1 1l6 6 6-6' stroke='%239db4c9' stroke-width='2' fill='none' stroke-linecap='round'/></svg>");
+    background-repeat:no-repeat;background-position:right 12px center;padding-right:34px;
+  }
+
+  /* Ref preview badge */
+  .ref-preview{
+    display:flex;gap:12px;align-items:center;background:var(--navy-800);
+    border:1px solid var(--navy-700);border-left:4px solid var(--amber-500);
+    border-radius:9px;padding:10px 12px;margin-top:8px;
+  }
+  .ref-preview .badge{
+    font-family:'JetBrains Mono',monospace;font-weight:700;font-size:16px;
+    background:var(--navy-950);color:var(--amber-500);border-radius:7px;
+    width:36px;height:36px;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .ref-preview .txt{flex:1;font-size:12.5px;color:var(--steel-300);line-height:1.35;}
+  .ref-preview .pv{
+    font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--red-500);font-size:13px;flex-shrink:0;
+  }
+  .ref-preview.pv0 .pv{color:var(--green-500);}
+
+  /* Camera */
+  .photo-zone{margin-bottom:14px;}
+  .photo-btn{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    width:100%;padding:16px;border-radius:10px;border:1.5px dashed var(--steel-500);
+    background:var(--navy-800);color:var(--steel-300);font-size:14.5px;font-weight:600;
+    cursor:pointer;transition:border-color .15s;
+  }
+  .photo-btn:active{border-color:var(--amber-500);color:var(--amber-400);}
+  .photo-btn svg{flex-shrink:0;}
+  .photo-preview{
+    position:relative;margin-top:10px;border-radius:10px;overflow:hidden;
+    border:1px solid var(--navy-700);
+  }
+  .photo-preview img{display:block;width:100%;max-height:260px;object-fit:cover;}
+  .photo-preview .remove{
+    position:absolute;top:8px;right:8px;background:rgba(8,23,38,.85);
+    color:var(--white);border:none;border-radius:7px;width:30px;height:30px;
+    font-size:16px;cursor:pointer;
+  }
+
+  .save-btn{
+    width:100%;padding:14px;border:none;border-radius:10px;
+    background:var(--amber-500);color:var(--navy-950);font-weight:700;font-size:15px;
+    cursor:pointer;margin-top:4px;letter-spacing:.01em;
+  }
+  .save-btn:active{background:var(--amber-400);}
+  .save-btn:disabled{background:var(--navy-700);color:var(--steel-500);cursor:not-allowed;}
+
+  /* Entries */
+  .empty-state{
+    text-align:center;padding:36px 20px;color:var(--steel-500);
+    border:1px dashed var(--navy-700);border-radius:12px;font-size:13.5px;line-height:1.5;
+  }
+  .entry{
+    background:var(--navy-900);border:1px solid var(--navy-700);
+    border-radius:12px;overflow:hidden;margin-bottom:12px;
+  }
+  .entry img{width:100%;max-height:200px;object-fit:cover;display:block;background:var(--navy-800);}
+  .entry-body{padding:12px 14px;}
+  .entry-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px;}
+  .entry-badge{
+    font-family:'JetBrains Mono',monospace;font-weight:700;font-size:14px;
+    background:var(--navy-800);color:var(--amber-500);border-radius:7px;
+    padding:4px 9px;flex-shrink:0;
+  }
+  .entry-desc{flex:1;font-size:13.5px;font-weight:600;line-height:1.3;color:var(--white);}
+  .entry-pv{
+    font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;
+    color:var(--red-500);flex-shrink:0;
+  }
+  .entry-pv.zero{color:var(--green-500);}
+  .entry-pv.not-deducted{color:var(--steel-500);text-decoration:line-through;}
+  .no-deduct-tag{
+    display:inline-block;font-family:'JetBrains Mono',monospace;font-size:9px;
+    letter-spacing:.06em;text-transform:uppercase;color:var(--steel-500);
+    background:var(--navy-800);border:1px solid var(--navy-700);
+    border-radius:6px;padding:2px 7px;margin-left:6px;
+  }
+  .entry-meta{font-size:11.5px;color:var(--steel-500);margin-bottom:6px;font-family:'JetBrains Mono',monospace;}
+  .entry-notes{font-size:13px;color:var(--steel-300);line-height:1.4;margin-bottom:10px;}
+  .entry-actions{display:flex;justify-content:flex-end;}
+  .del-btn{
+    background:none;border:1px solid var(--navy-700);color:var(--steel-500);
+    border-radius:7px;padding:6px 11px;font-size:11.5px;cursor:pointer;font-weight:600;
+  }
+  .del-btn:active{border-color:var(--red-500);color:var(--red-500);}
+
+  .export-btn{
+    width:100%;padding:12px;border-radius:10px;border:1px solid var(--navy-700);
+    background:var(--navy-900);color:var(--steel-300);font-weight:600;font-size:13.5px;
+    cursor:pointer;margin-top:16px;
+  }
+  .export-btn:active{border-color:var(--amber-500);color:var(--amber-400);}
+
+  .toast{
+    position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--navy-800);border:1px solid var(--navy-700);color:var(--white);
+    padding:10px 18px;border-radius:9px;font-size:13px;opacity:0;transition:all .25s;
+    z-index:50;pointer-events:none;max-width:88%;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .photo-options{display:flex;gap:8px;}
+  .photo-options .photo-btn{flex:1;}
+  .photo-btn.secondary{
+    border-style:solid;background:var(--navy-900);
+  }
+
+  .deducted-preview{
+    margin-top:8px;font-size:12px;font-family:'JetBrains Mono',monospace;
+    color:var(--steel-300);
+  }
+  .deducted-preview b{color:var(--amber-500);}
+  .deducted-preview.off b{color:var(--steel-500);}
+
+  /* Print / PDF export view */
+  #printArea{display:none;}
+  @media print{
+    body *{visibility:hidden;}
+    #printArea, #printArea *{visibility:visible;}
+    #printArea{
+      display:block !important;position:absolute;top:0;left:0;width:100%;
+      background:#ffffff;color:#1a2733;padding:0;
+    }
+    .pr-title{font-size:20px;font-weight:800;margin:0 0 4px;}
+    .pr-sub{font-size:11px;color:#5b7a99;margin:0 0 2px;}
+    .pr-gen{font-size:9px;color:#8a97a3;margin:0 0 10px;}
+    .pr-summary{
+      display:flex;justify-content:space-between;border-top:1px solid #ccc;border-bottom:1px solid #ccc;
+      padding:8px 0;margin-bottom:14px;font-weight:700;font-size:12px;
+    }
+    .pr-entry{border-bottom:1px solid #e2e2e2;padding:10px 0;page-break-inside:avoid;}
+    .pr-entry-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+    .pr-badge{
+      font-family:'JetBrains Mono',monospace;font-weight:700;font-size:11px;
+      background:#eef2f6;padding:2px 7px;border-radius:5px;margin-right:6px;
+    }
+    .pr-desc{font-weight:700;font-size:12px;}
+    .pr-pv{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;color:#c8462f;white-space:nowrap;}
+    .pr-pv.zero{color:#3a9e6a;}
+    .pr-pv.off{color:#9aa5ad;text-decoration:line-through;}
+    .pr-meta{font-size:9.5px;color:#7a8791;margin:3px 0 6px;font-family:'JetBrains Mono',monospace;}
+    .pr-notes{font-size:10.5px;color:#33414c;margin-bottom:6px;line-height:1.4;}
+    .pr-entry img{max-width:100%;max-height:75mm;object-fit:cover;display:block;border-radius:4px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand-row">
+    <div class="brand">
+      <span class="eyebrow">USPH Vessel Sanitation Log</span>
+      <h1>DR.GARBA<span>_</span>PUNCHLIST</h1>
+    </div>
+    <div class="score-chip">
+      <span class="num" id="totalScore">0</span>
+      <span class="lbl">Total Point Deducted</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <div class="section-label">New Finding</div>
+  <div class="card">
+
+    <div class="field photo-zone">
+      <label>Photo Evidence</label>
+      <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none;">
+      <input type="file" id="galleryInput" accept="image/*" style="display:none;">
+      <div class="photo-options">
+        <button type="button" class="photo-btn" id="cameraBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span>Take Photo</span>
+        </button>
+        <button type="button" class="photo-btn secondary" id="galleryBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Gallery</span>
+        </button>
+      </div>
+      <div class="photo-preview" id="photoPreviewWrap" style="display:none;">
+        <img id="photoPreviewImg" src="" alt="Captured finding photo">
+        <button type="button" class="remove" id="removePhoto">✕</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>USPH Ref. Number</label>
+      <select id="refSelect"></select>
+      <div class="ref-preview" id="refPreview">
+        <div class="badge" id="refBadge">0</div>
+        <div class="txt" id="refTxt">Internal Policy (Global HESS)</div>
+        <div class="pv" id="refPv">PV 0</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Point Deducted</label>
+      <select id="deductedSelect">
+        <option value="yes">Yes</option>
+        <option value="no">No</option>
+      </select>
+      <div class="deducted-preview" id="deductedPreview"></div>
+    </div>
+
+    <div class="field">
+      <label>Deck / Location</label>
+      <input type="text" id="locationInput" placeholder="e.g. Deck 3, Galley, Main Provision">
+    </div>
+
+    <div class="field" style="margin-bottom:0;">
+      <label>Notes</label>
+      <textarea id="notesInput" placeholder="Describe the deficiency observed..."></textarea>
+    </div>
+
+    <button type="button" class="save-btn" id="saveBtn">Save Finding</button>
+  </div>
+
+  <div class="section-label">Logged Findings (<span id="entryCount">0</span>)</div>
+  <div id="entriesWrap">
+    <div class="empty-state">No findings logged yet.<br>Capture a photo and save your first entry above.</div>
+  </div>
+
+  <button type="button" class="export-btn" id="exportBtn">Export as PDF</button>
+
+</main>
+
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+const REF_DATA = [
+  ["Internal Policy (Global HESS)", 0],
+  ["Disease Reporting", 4],
+  ["Medical logs maintain", 1],
+  ["Bunkering/Production Source, Halogen residual", 5],
+  ["Distribution system halogen residual", 5],
+  ["Distribution system halogen analyzer calibrated", 2],
+  ["Halogen analyzer chart recorder maintenance, operation, records, micro sampling record", 2],
+  ["System protection Cross connections, backflow; Disinfection", 3],
+  ["Filling hoses, caps, connections, procedures; Sampling records, valves; System constructed, maintenance", 1],
+  ["RWF halogen residuals", 3],
+  ["RWF maintenance, Safety equipment", 2],
+  ["Food handler's infections, communicable diseases", 5],
+  ["Hand washing; Hygiene practices", 4],
+  ["Management, Knowledge, monitoring", 3],
+  ["Outer clothing clean; Jewelry, Hair, Hand sanitizers", 1],
+  ["Food source, sound condition; Food re-service", 5],
+  ["PHF Temperature", 5],
+  ["Temperature practices, thawing", 2],
+  ["Cross-contamination", 3],
+  ["Food protection; original container, labeling, in-use food dispensing, preparation utensils", 2],
+  ["PHF Temperature maintenance facility, Food contact surfaces; TMD's", 2],
+  ["Nonfood contact surfaces; Ambient TMD's", 1],
+  ["Ware washing facilities; TMD's, Test kit", 2],
+  ["Prewash, wash, rinse solution", 2],
+  ["Sanitizing rinse", 3],
+  ["Wiping clothes, Chef's towel", 1],
+  ["Food contact surfaces equipment/ utensils clean, safe material", 3],
+  ["Equipment utensils Nonfood contact surfaces", 1],
+  ["Equipment/ linen/ utensils/ single service storage, handling dispensing cleaning frequency", 2],
+  ["Facilities convenient, accessible design installation", 3],
+  ["Hand cleanser, Sanitizing towel, waste receptacle, hand washing signs", 1],
+  ["Toxic items", 3],
+  ["Solid waste containers", 1],
+  ["Decks, bulkhead, deckhead", 1],
+  ["Plumbing fixtures/ supply line/ drain line/drain", 1],
+  ["Liquid waste disposal", 2],
+  ["Lighting", 1],
+  ["Rooms/ Equipment venting", 1],
+  ["Unnecessary articles, cleaning equipment; unauthorized personal", 1],
+  ["IPM program effective; Approved pesticide application", 3],
+  ["IPM procedure; Outer opening protection", 1],
+  ["Housekeeping", 2],
+  ["Child activity center", 1],
+  ["Ventilation", 1],
+  ["Person in charge; knowledge", 2]
+];
+
+const refSelect = document.getElementById('refSelect');
+REF_DATA.forEach((item, i) => {
+  const opt = document.createElement('option');
+  opt.value = i;
+  opt.textContent = `${i} — ${item[0]} (PV ${item[1]})`;
+  refSelect.appendChild(opt);
+});
+
+const refBadge = document.getElementById('refBadge');
+const refTxt = document.getElementById('refTxt');
+const refPv = document.getElementById('refPv');
+const refPreview = document.getElementById('refPreview');
+
+function updateRefPreview(){
+  const i = parseInt(refSelect.value, 10);
+  const [desc, pv] = REF_DATA[i];
+  refBadge.textContent = i;
+  refTxt.textContent = desc;
+  refPv.textContent = 'PV ' + pv;
+  refPreview.classList.toggle('pv0', pv === 0);
+  updateDeductedPreview();
+}
+refSelect.addEventListener('change', updateRefPreview);
+
+const deductedSelect = document.getElementById('deductedSelect');
+const deductedPreview = document.getElementById('deductedPreview');
+
+function updateDeductedPreview(){
+  const i = parseInt(refSelect.value, 10);
+  const [, pv] = REF_DATA[i];
+  const isYes = deductedSelect.value === 'yes';
+  deductedPreview.classList.toggle('off', !isYes);
+  deductedPreview.innerHTML = isYes
+    ? `<b>+${pv}</b> will be added to Total Point Deducted`
+    : `Not added to Total Point Deducted`;
+}
+deductedSelect.addEventListener('change', updateDeductedPreview);
+updateRefPreview();
+
+// Photo handling — uses native file/camera pickers, which work reliably
+// inside the artifact sandbox (unlike live getUserMedia camera streams).
+const cameraInput = document.getElementById('cameraInput');
+const galleryInput = document.getElementById('galleryInput');
+const cameraBtn = document.getElementById('cameraBtn');
+const galleryBtn = document.getElementById('galleryBtn');
+const photoPreviewWrap = document.getElementById('photoPreviewWrap');
+const photoPreviewImg = document.getElementById('photoPreviewImg');
+const removePhoto = document.getElementById('removePhoto');
+let currentPhotoDataUrl = null;
+
+function handlePhotoFile(file){
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 1000;
+      const scale = Math.min(1, maxW / img.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      currentPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+      photoPreviewImg.src = currentPhotoDataUrl;
+      photoPreviewWrap.style.display = 'block';
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+cameraBtn.addEventListener('click', () => cameraInput.click());
+galleryBtn.addEventListener('click', () => galleryInput.click());
+
+cameraInput.addEventListener('change', (e) => {
+  handlePhotoFile(e.target.files[0]);
+  e.target.value = '';
+});
+galleryInput.addEventListener('change', (e) => {
+  handlePhotoFile(e.target.files[0]);
+  e.target.value = '';
+});
+
+removePhoto.addEventListener('click', () => {
+  currentPhotoDataUrl = null;
+  photoPreviewWrap.style.display = 'none';
+});
+
+// Storage
+const STORAGE_KEY = 'punchlist:entries';
+let entries = [];
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+async function loadEntries(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY);
+    entries = res && res.value ? JSON.parse(res.value) : [];
+  }catch(e){
+    entries = [];
+  }
+  renderEntries();
+}
+
+async function persistEntries(){
+  try{
+    await window.storage.set(STORAGE_KEY, JSON.stringify(entries));
+  }catch(e){
+    showToast('Could not save — storage error');
+  }
+}
+
+function renderEntries(){
+  const wrap = document.getElementById('entriesWrap');
+  const count = document.getElementById('entryCount');
+  const totalScore = document.getElementById('totalScore');
+
+  count.textContent = entries.length;
+  // Entries saved before this field existed are treated as deducted (default true)
+  const total = entries.reduce((sum, e) => sum + (e.deducted !== false ? e.pv : 0), 0);
+  totalScore.textContent = total;
+
+  if (entries.length === 0){
+    wrap.innerHTML = '<div class="empty-state">No findings logged yet.<br>Capture a photo and save your first entry above.</div>';
+    return;
+  }
+
+  wrap.innerHTML = '';
+  entries.slice().reverse().forEach((e) => {
+    const isDeducted = e.deducted !== false;
+    const el = document.createElement('div');
+    el.className = 'entry';
+    el.innerHTML = `
+      ${e.photo ? `<img src="${e.photo}" alt="Finding photo">` : ''}
+      <div class="entry-body">
+        <div class="entry-top">
+          <div class="entry-badge">${e.ref}</div>
+          <div class="entry-desc">${e.desc}</div>
+          <div class="entry-pv ${!isDeducted ? 'not-deducted' : (e.pv === 0 ? 'zero' : '')}">PV ${e.pv}</div>
+        </div>
+        <div class="entry-meta">
+          ${e.location ? e.location + ' · ' : ''}${new Date(e.timestamp).toLocaleString()}
+          ${!isDeducted ? '<span class="no-deduct-tag">Not Deducted</span>' : ''}
+        </div>
+        ${e.notes ? `<div class="entry-notes">${escapeHtml(e.notes)}</div>` : ''}
+        <div class="entry-actions">
+          <button type="button" class="del-btn" data-id="${e.id}">Delete</button>
+        </div>
+      </div>
+    `;
+    wrap.appendChild(el);
+  });
+
+  wrap.querySelectorAll('.del-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-id');
+      entries = entries.filter(e => e.id !== id);
+      await persistEntries();
+      renderEntries();
+      showToast('Finding deleted');
+    });
+  });
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+document.getElementById('saveBtn').addEventListener('click', async () => {
+  const i = parseInt(refSelect.value, 10);
+  const [desc, pv] = REF_DATA[i];
+  const deducted = document.getElementById('deductedSelect').value === 'yes';
+  const entry = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+    ref: i,
+    desc,
+    pv,
+    deducted,
+    location: document.getElementById('locationInput').value.trim(),
+    notes: document.getElementById('notesInput').value.trim(),
+    photo: currentPhotoDataUrl,
+    timestamp: new Date().toISOString()
+  };
+  entries.push(entry);
+  await persistEntries();
+  renderEntries();
+
+  // Reset form
+  document.getElementById('locationInput').value = '';
+  document.getElementById('notesInput').value = '';
+  removePhoto.click();
+  refSelect.value = 0;
+  updateRefPreview();
+  document.getElementById('deductedSelect').value = 'yes';
+  updateDeductedPreview();
+
+  showToast('Finding saved');
+});
+
+function escapePr(str){
+  const div = document.createElement('div');
+  div.textContent = str || '';
+  return div.innerHTML;
+}
+
+function exportPdf(){
+  if (entries.length === 0){
+    showToast('No findings to export');
+    return;
+  }
+
+  const total = entries.reduce((s, e) => s + (e.deducted !== false ? e.pv : 0), 0);
+  const genDate = new Date().toLocaleString();
+
+  let html = `
+    <div class="pr-title">DR.GARBA_PUNCHLIST</div>
+    <div class="pr-sub">USPH Vessel Sanitation Inspection Log</div>
+    <div class="pr-gen">Generated ${escapePr(genDate)}</div>
+    <div class="pr-summary">
+      <span>Total Findings: ${entries.length}</span>
+      <span>Total Point Deducted: ${total}</span>
+    </div>
+  `;
+
+  entries.forEach((e) => {
+    const isDeducted = e.deducted !== false;
+    const metaParts = [
+      e.location,
+      new Date(e.timestamp).toLocaleString(),
+      `Point Deducted: ${isDeducted ? 'Yes' : 'No'}`
+    ].filter(Boolean);
+
+    html += `
+      <div class="pr-entry">
+        <div class="pr-entry-top">
+          <div><span class="pr-badge">REF ${e.ref}</span><span class="pr-desc">${escapePr(e.desc)}</span></div>
+          <div class="pr-pv ${!isDeducted ? 'off' : (e.pv === 0 ? 'zero' : '')}">PV ${e.pv}</div>
+        </div>
+        <div class="pr-meta">${escapePr(metaParts.join('   ·   '))}</div>
+        ${e.notes ? `<div class="pr-notes">${escapePr(e.notes)}</div>` : ''}
+        ${e.photo ? `<img src="${e.photo}" alt="Finding photo">` : ''}
+      </div>
+    `;
+  });
+
+  document.getElementById('printArea').innerHTML = html;
+  showToast('Opening print view — choose "Save as PDF"');
+
+  // Give the toast/layout a beat to render before invoking print
+  setTimeout(() => window.print(), 150);
+}
+
+document.getElementById('exportBtn').addEventListener('click', exportPdf);
+
+loadEntries();
+</script>
+</body>
+</html>
